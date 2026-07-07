@@ -161,6 +161,36 @@
         }
     }
 
+    // ── Componente global: Select con buscador (Search Box) ─────────
+    // Uso:  x-data="ssel({ options: () => [...{id,label}], placeholder: '…' })"
+    //       x-modelable="value" x-model="propiedadDelPadre"
+    document.addEventListener('alpine:init', () => {
+        Alpine.data('ssel', (cfg = {}) => ({
+            open: false,
+            q: '',
+            value: '',
+            get opts() {
+                const o = typeof cfg.options === 'function' ? cfg.options() : (cfg.options || []);
+                return o.map(x => ({ id: String(x.id), label: String(x.label) }));
+            },
+            get filtradas() {
+                const t = this.q.trim().toLowerCase();
+                if (!t) return this.opts;
+                return this.opts.filter(o => o.label.toLowerCase().includes(t));
+            },
+            get etiqueta() {
+                const s = this.opts.find(o => o.id === String(this.value));
+                return s ? s.label : (cfg.placeholder || '— Seleccionar —');
+            },
+            get vacio() { return !this.opts.some(o => o.id === String(this.value)); },
+            toggle() {
+                this.open = !this.open;
+                if (this.open) { this.q = ''; this.$nextTick(() => this.$refs.buscar?.focus()); }
+            },
+            elegir(id) { this.value = id; this.open = false; this.q = ''; },
+        }));
+    });
+
     // ── Sidebar mobile ───────────────────────────────────────────────
     function abrirSidebar() {
         document.getElementById('sidebar').classList.add('open');

@@ -25,6 +25,11 @@
 
 @section('sidebar_menu')
 <div class="sb-label">Menú</div>
+<a class="nav-i {{ request()->routeIs('correspondencias.*') ? 'active' : '' }}" href="{{ route('correspondencias.index') }}" data-tip="Correspondencia">
+    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+    <span class="nav-i-txt">Correspondencia</span>
+</a>
+
 <a class="nav-i {{ request()->routeIs('personas.*') ? 'active' : '' }}" href="{{ route('personas.index') }}" data-tip="Personas">
     <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
     <span class="nav-i-txt">Gestión de Personas</span>
@@ -46,6 +51,7 @@
     editactivo: true,
     delid: null,
     delUsuario: '',
+    selPersona: '',
     mostrarPass: false,
     mostrarPassConf: false,
     erroresForm: [],
@@ -63,6 +69,7 @@
     abrirCrear() {
         this.modoEditar = false;
         this.editid = null; this.editUsuario = ''; this.editRol = 'admin_unidad'; this.editactivo = true;
+        this.selPersona = '';
         this.erroresForm = [];
         this.modalUsuario = true;
         this.$nextTick(() => this.limpiarPasswords());
@@ -350,17 +357,28 @@
                     <div x-show="!modoEditar">
                         <div class="campo">
                             <label>Asignar a Persona *</label>
-                            {{-- Solo muestra personas sin cuenta --}}
-                            <div class="iw sel-wrap">
-                                <select name="id_persona" :required="!modoEditar">
-                                    <option value="">— Seleccionar persona —</option>
-                                    @foreach($personasSinCuenta as $p)
-                                    <option value="{{ $p->id_persona }}">
-                                        {{ $p->nombre }} (ci: {{ $p->ci }})
-                                    </option>
-                                    @endforeach
-                                </select>
-                                <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                            {{-- CORRECCIÓN: select con buscador integrado (Search Box).
+                                 Solo muestra personas sin cuenta --}}
+                            <input type="hidden" name="id_persona" :value="selPersona"/>
+                            <script type="application/json" id="data-personas-sc">@json($personasSinCuenta->map(fn($p) => ['id' => $p->id_persona, 'label' => $p->nombre.' (ci: '.$p->ci.')']))</script>
+                            <div class="ss" :class="open && 'open'" x-data="ssel({ options: JSON.parse(document.getElementById('data-personas-sc').textContent), placeholder: '— Seleccionar persona —' })" x-modelable="value" x-model="selPersona" @click.outside="open=false">
+                                <button type="button" class="ss-btn" @click="toggle()">
+                                    <span class="ss-txt" :class="vacio && 'ss-ph'" x-text="etiqueta"></span>
+                                    <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                                </button>
+                                <div class="ss-panel" x-show="open" x-transition.opacity x-cloak>
+                                    <div class="ss-search">
+                                        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                        <input type="text" x-ref="buscar" x-model="q" placeholder="Buscar por nombre o CI…"/>
+                                    </div>
+                                    <div class="ss-list">
+                                        <button type="button" class="ss-opt" :class="!value && 'sel'" @click="elegir('')">— Seleccionar persona —</button>
+                                        <template x-for="o in filtradas" :key="o.id">
+                                            <button type="button" class="ss-opt" :class="o.id === String(value) && 'sel'" @click="elegir(o.id)" x-text="o.label"></button>
+                                        </template>
+                                        <div class="ss-empty" x-show="q && !filtradas.length">Sin resultados</div>
+                                    </div>
+                                </div>
                             </div>
                             <span style="font-size:11.5px;color:var(--text-3);margin-top:5px;display:block;">
                                 Solo se muestran personas que aún no tienen cuenta de acceso.

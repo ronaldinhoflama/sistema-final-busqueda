@@ -168,3 +168,49 @@ SELECT * FROM alm_programas;
 
 Deberías ver 5 facultades y 11 programas relacionados por `ID_Facultad`.
 
+## 8. Novedades de esta actualización
+
+### 8.1 Login por nombre de usuario
+El login ahora valida contra el campo `usuario` de la tabla `usuarios` (antes validaba
+contra `persona.ci`). Usa las mismas credenciales de la tabla de prueba (`admin` / `admin123`,
+`unidad` / `unidad123`).
+
+### 8.2 Migraciones nuevas
+Después de actualizar el código, correr:
+```bash
+php artisan migrate
+```
+Esto agrega a `correspondencia` las columnas `estado`, `id_usuario_asignado`,
+`fecha_asignacion`, `fecha_finalizado`, `created_at` y `updated_at`; y crea la tabla
+`auditorias`.
+
+### 8.3 Flujo de 3 estados
+- **Recibido**: automático al crear el documento.
+- **En Progreso**: botón "Asignar" en la tabla → modal para elegir personal → guarda
+  `id_usuario_asignado` y `fecha_asignacion`.
+- **Finalizado**: botón "Archivar / Finalizar" (solo visible si está "En Progreso") →
+  modal para indicar "Archivado en" (+ Providencia y Ruta-Destino opcionales) → guarda
+  `fecha_finalizado`.
+
+### 8.4 Validación en tiempo real del código
+El formulario de Crear/Editar correspondencia ahora se envía por `fetch` (AJAX). Si el
+`codigo` ya existe, el servidor responde 422 y el mensaje "The codigo has already been
+taken." se muestra dentro del propio modal, sin recargar la página. Al cerrar el modal
+manualmente el mensaje se limpia.
+
+### 8.5 Auditoría interna
+Toda acción crítica (login, logout, creación/actualización/eliminación de correspondencia
+y usuarios) queda registrada en la tabla `auditorias` (sin vista web, solo consulta por
+SQL o `php artisan tinker`):
+```bash
+php artisan tinker
+>>> App\Models\Auditoria::latest()->take(20)->get();
+```
+
+### 8.6 Probar sesiones simultáneas en 2 dispositivos
+1. Iniciar sesión con el usuario `admin` en la laptop (navegador normal).
+2. Iniciar sesión con el usuario `unidad` en el celular (o en una ventana de incógnito).
+3. Verificar que cada dispositivo mantiene su propia sesión y su propio nombre/rol en la
+   topbar, sin mezclarse. Esto funciona porque Laravel usa una cookie de sesión distinta
+   por navegador/dispositivo (`SESSION_DRIVER=database` en `.env`); no requiere código
+   adicional, solo mantener `session()->regenerate()` en el login (ya incluido).

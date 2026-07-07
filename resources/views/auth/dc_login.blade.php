@@ -71,26 +71,30 @@
             @enderror
 
             <div class="campo">
-                <label>CI — Carnet de Identidad</label>
+                <label>Usuario</label>
                 <div class="iw">
-                    <input type="text" id="ci" name="ci"
-                        value="{{ old('ci') }}"
-                        placeholder="Ej: 7654321"
-                        class="{{ $errors->has('ci') ? 'input-error' : '' }}"
+                    <input type="text" id="usuario" name="usuario"
+                        value="{{ old('usuario') }}"
+                        placeholder="Ej: jperez"
+                        class="{{ $errors->has('usuario') ? 'input-error' : '' }}"
                         autocomplete="username" required autofocus/>
-                    <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.58-7 8-7s8 3 8 7"/></svg>
                 </div>
-                @error('ci')<span class="error-msg">{{ $message }}</span>@enderror
+                @error('usuario')<span class="error-msg">{{ $message }}</span>@enderror
             </div>
 
             <div class="campo">
                 <label>Contraseña</label>
-                <div class="iw">
+                <div class="iw iw-pass">
                     <input type="password" id="password" name="password"
                         placeholder="••••••••"
                         class="{{ $errors->has('password') ? 'input-error' : '' }}"
                         autocomplete="current-password" required/>
                     <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    {{-- Ojito: mostrar/ocultar contraseña --}}
+                    <button type="button" class="pw-eye" onclick="togglePass(this)" title="Mostrar contraseña" aria-label="Mostrar contraseña">
+                        <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
                 </div>
                 @error('password')<span class="error-msg">{{ $message }}</span>@enderror
             </div>
@@ -110,6 +114,16 @@
 </div>
 
 <script>
+// Ojito: alterna entre mostrar y ocultar la contraseña
+function togglePass(btn) {
+    const inp = document.getElementById('password');
+    const visible = inp.type === 'text';
+    inp.type = visible ? 'password' : 'text';
+    btn.title = visible ? 'Mostrar contraseña' : 'Ocultar contraseña';
+    btn.innerHTML = visible
+        ? '<svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>'
+        : '<svg viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+}
 (function() {
     const t = localStorage.getItem('dc_tema') || 'light';
     document.documentElement.setAttribute('data-theme', t);

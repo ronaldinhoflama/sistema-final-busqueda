@@ -31,6 +31,11 @@
 {{-- ── SidEBAR ── --}}
 @section('sidebar_menu')
 <div class="sb-label">Menú</div>
+<a class="nav-i {{ request()->routeIs('correspondencias.*') ? 'active' : '' }}" href="{{ route('correspondencias.index') }}" data-tip="Correspondencia">
+    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+    <span class="nav-i-txt">Correspondencia</span>
+</a>
+
 <a class="nav-i {{ request()->routeIs('personas.*') ? 'active' : '' }}" href="{{ route('personas.index') }}" data-tip="personas">
     <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
     <span class="nav-i-txt">Gestión de personas</span>

@@ -48,6 +48,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/correspondencias/{id}', [CorrespondenciaController::class, 'show'])->name('correspondencias.show');
     Route::put('/correspondencias/{id}', [CorrespondenciaController::class, 'update'])->name('correspondencias.update');
     Route::delete('/correspondencias/{id}', [CorrespondenciaController::class, 'destroy'])->name('correspondencias.destroy');
+    Route::post('/correspondencias/{id}/asignar', [CorrespondenciaController::class, 'asignar'])->name('correspondencias.asignar');
+    Route::post('/correspondencias/{id}/finalizar', [CorrespondenciaController::class, 'finalizar'])->name('correspondencias.finalizar');
 
     // Ruta específica para visualizar/descargar el archivo (ahora guardado en la DB, BYTEA)
     Route::get('/correspondencias/{id}/archivo', [CorrespondenciaController::class, 'archivo'])->name('correspondencias.archivo');
